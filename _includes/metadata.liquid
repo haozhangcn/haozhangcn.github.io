@@ -150,6 +150,9 @@
   {% if site.research_gate_profile %}
     {% capture link %}https://www.researchgate.net/profile/{{ site.research_gate_profile }}{% endcapture %}
     {% assign sameaslinks = sameaslinks | push: link %}
+  {% elsif site.researchgate_username %}
+    {% capture link %}https://www.researchgate.net/profile/{{ site.researchgate_username }}{% endcapture %}
+    {% assign sameaslinks = sameaslinks | push: link %}
   {% endif %}
   {% if site.scopus_id %}
     {% capture link %}https://www.scopus.com/authid/detail.uri?authorId={{ site.scopus_id }}{% endcapture %}
@@ -259,10 +262,6 @@
     {% capture link %}https://www.zotero.org/{{ site.zotero_username }}{% endcapture %}
     {% assign sameaslinks = sameaslinks | push: link %}
   {% endif %}
-  {% if sameaslinks != blank %}
-    {% assign sameaslinks = sameaslinks | split: '' %}
-  {% endif %}
-
   <script type="application/ld+json">
     {
         "author":
@@ -272,10 +271,10 @@
         },
         "url": "{{ page.url | prepend: site.baseurl | prepend: site.url }}",
         "@type": "{% if is_blog_post %}BlogPosting{% else %}WebSite{% endif %}",
-        "description": "{{ description }}",
-        "headline": "{% if page.title %}{{ page_title }}{% else %}{{ site.title }}{% endif %}",
-        {% if sameaslinks != blank %}
-        "sameAs": {{ sameaslinks }},
+        "description": "{{ description | escape }}",
+        "headline": "{% if page.title %}{{ page_title | escape }}{% else %}{{ title | escape }}{% endif %}",
+        {% if sameaslinks.size > 0 %}
+        "sameAs": {{ sameaslinks | jsonify }},
         {% endif %}
         "name": "{{ author_name }}",
         "@context": "https://schema.org"

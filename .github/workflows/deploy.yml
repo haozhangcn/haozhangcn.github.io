@@ -120,12 +120,12 @@ jobs:
           printf '%s\n' "$SERVER_SSH_KEY" > "$ssh_dir/id_ed25519"
           printf '%s\n' "$SERVER_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
           chmod 600 "$ssh_dir/id_ed25519" "$ssh_dir/known_hosts"
-          rsync -az --delay-updates \
+          rsync -az --delete --filter='P .well-known/' --delay-updates \
             -e "ssh -T -i '$ssh_dir/id_ed25519' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$ssh_dir/known_hosts' -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p '$SERVER_PORT'" \
             _site/ "$SERVER_USERNAME@$SERVER_HOST:/www/wwwroot/haozhangcn/"
           curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
-            --header 'Host: haozhangcn.com' --output /dev/null \
-            --write-out 'Website HTTP %{http_code}\n' "http://$SERVER_HOST/"
+            --resolve "haozhangcn.com:443:$SERVER_HOST" --output /dev/null \
+            --write-out 'Website HTTPS %{http_code}\n' "https://haozhangcn.com/"
 
       - name: Deploy 🚀
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -13,6 +13,19 @@
     {{ 'now' | date: '%Y-%m-%d' }}.
   {% endif %}
   {{ site.data[site.active_lang].strings.footer_info }}
+  {% if site.enable_vercount_analytics %}
+    <div class="footer-stats" aria-label="Site traffic statistics">
+      <span id="vercount_container_site_pv" style="display: none">
+        {{ site.data[site.active_lang].strings.footer.total_views }}
+        <span id="vercount_value_site_pv"></span>
+      </span>
+      <span id="vercount_container_site_uv" style="display: none">
+        &nbsp;&middot;&nbsp;
+        {{ site.data[site.active_lang].strings.footer.total_visitors }}
+        <span id="vercount_value_site_uv"></span>
+      </span>
+    </div>
+  {% endif %}
 {% endcapture %}
 
 {% if site.footer_fixed %}
