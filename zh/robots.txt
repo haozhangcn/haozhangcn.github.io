@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://haozhangcn.github.io/sitemap.xml
+Sitemap: https://haozhangcn.com/sitemap.xml
