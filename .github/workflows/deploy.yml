@@ -96,6 +96,14 @@ jobs:
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
+      - name: Save generated site
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: generated-site
+          path: _site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
       - name: Deploy to Server
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
