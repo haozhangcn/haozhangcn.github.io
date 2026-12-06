@@ -45,8 +45,8 @@ layout: default
 
     <!-- News -->
     {% if page.announcements and page.announcements.enabled %}
-      <section class="about-section news-section">
-        <h2>
+      <section class="about-section news-section reveal-section" aria-labelledby="news-heading">
+        <h2 id="news-heading">
           <a class="section-heading-link" href="{{ '/news/' | relative_url }}">{{ site.data[site.active_lang].strings.news }}</a>
         </h2>
         {% include news.liquid limit=true %}
@@ -55,7 +55,7 @@ layout: default
 
     <!-- Latest posts -->
     {% if page.latest_posts and page.latest_posts.enabled %}
-      <section class="about-section latest-section">
+      <section class="about-section latest-section reveal-section">
         <h2>
           <a class="section-heading-link" href="{{ '/blog/' | relative_url }}">{{ site.data[site.active_lang].strings.latest_posts }}</a>
         </h2>
@@ -65,8 +65,8 @@ layout: default
 
     <!-- Selected papers -->
     {% if page.selected_papers %}
-      <section class="about-section selected-section">
-        <h2>
+      <section class="about-section selected-section reveal-section" aria-labelledby="selected-publications-heading">
+        <h2 id="selected-publications-heading">
           <a class="section-heading-link" href="{{ '/publications/' | relative_url }}">
             {{- site.data[site.active_lang].strings.selected_publications -}}
           </a>

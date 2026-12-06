@@ -28,7 +28,41 @@ service: >-
 metrics:
   aria_label: 谷歌学术实时指标
   citations: 谷歌学术引用量
+  citations_short: 次引用
   h_index: 谷歌学术H指数
+  h_index_short: H指数
+  bento:
+    - value: "30+"
+      label: 发表论文
+      sub: COMST · JSAC · TIFS
+      href: /publications/
+    - value: "1104"
+      metric_key: citations
+      label: 谷歌学术引用
+      sub: 实时同步
+      external_scholar: true
+    - value: "19"
+      metric_key: hindex
+      label: H 指数
+      sub: 实时同步
+      external_scholar: true
+    - value: "2"
+      label: ESI 高被引
+      sub: 另含 1 篇封面文章
+      href: /publications/
+toc_nav:
+  aria_label: 页面导航
+  items:
+    - id: about-profile-heading
+      label: 个人简介
+    - id: research-interests-heading
+      label: 研究兴趣
+    - id: experience-heading
+      label: 教育经历
+    - id: news-heading
+      label: 最新动态
+    - id: selected-publications-heading
+      label: 代表论文
 actions:
   publications: 查看论文
   scholar: 谷歌学术

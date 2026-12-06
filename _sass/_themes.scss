@@ -6,8 +6,9 @@
 
 :root {
   color-scheme: light;
-  --global-font-family: "Roboto", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --global-display-font-family: "Iowan Old Style", "Palatino Linotype", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --global-font-family: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --global-display-font-family: "Newsreader", "Iowan Old Style", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --global-mono-font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --global-bg-color: #ffffff;
   --global-code-bg-color: #{$code-bg-color-light};
   --global-text-color: #{$black-color};
@@ -19,14 +20,20 @@
   --global-footer-text-color: #{$grey-color-light};
   --global-footer-link-color: #{$white-color};
   --global-distill-app-color: #{$grey-color};
-  --global-divider-color: rgba(0, 0, 0, 0.1);
+  --global-divider-color: rgba(0, 0, 0, 0.09);
   --global-card-bg-color: #{$white-color};
-  --global-soft-bg-color: #f7f9fa;
-  --global-soft-border-color: #e1e6e9;
-  --global-muted-text-color: #66747d;
-  --global-nav-bg-color: rgba(255, 255, 255, 0.9);
-  --global-accent-soft-color: #e7f3f6;
-  --global-shadow-color: rgba(24, 54, 64, 0.05);
+  --global-soft-bg-color: #f6f9fa;
+  --global-soft-border-color: #e1e8ec;
+  --global-muted-text-color: #62717b;
+  --global-nav-bg-color: rgba(255, 255, 255, 0.84);
+  --global-accent-soft-color: rgba(19, 127, 152, 0.09);
+  --global-shadow-color: rgba(15, 42, 52, 0.07);
+  --global-surface-elevated: rgba(255, 255, 255, 0.82);
+  --global-hero-glow: radial-gradient(64% 52% at 50% 0%, rgba(19, 127, 152, 0.09) 0%, rgba(19, 127, 152, 0.025) 48%, transparent 100%);
+  --global-grid-dot-color: rgba(19, 127, 152, 0.14);
+  --global-award-bg-color: rgba(217, 119, 6, 0.08);
+  --global-award-text-color: #b45309;
+  --global-award-border-color: rgba(217, 119, 6, 0.22);
   --global-highlight-color: #{$red-color-dark};
   --global-back-to-top-bg-color: rgba(
     #{color.channel($black-color, "red", $space: rgb)},
@@ -39,17 +46,17 @@
   --global-newsletter-text-color: #{$black-color};
 
   --global-tip-block: #42b983;
-  --global-tip-block-bg: #e2f5ec;
-  --global-tip-block-text: #215d42;
-  --global-tip-block-title: #359469;
+  --global-tip-block-bg: rgba(66, 185, 131, 0.12);
+  --global-tip-block-text: #a7f3d0;
+  --global-tip-block-title: #6ee7b7;
   --global-warning-block: #e7c000;
-  --global-warning-block-bg: #fff8d8;
-  --global-warning-block-text: #6b5900;
-  --global-warning-block-title: #b29400;
-  --global-danger-block: #c00;
-  --global-danger-block-bg: #ffe0e0;
-  --global-danger-block-text: #600;
-  --global-danger-block-title: #c00;
+  --global-warning-block-bg: rgba(231, 192, 0, 0.12);
+  --global-warning-block-text: #fde68a;
+  --global-warning-block-title: #fcd34d;
+  --global-danger-block: #f87171;
+  --global-danger-block-bg: rgba(248, 113, 113, 0.12);
+  --global-danger-block-text: #fecaca;
+  --global-danger-block-title: #fca5a5;
 
   #light-toggle-system {
     padding-left: 10px;
@@ -97,14 +104,20 @@ html[data-theme="dark"] {
   --global-footer-text-color: #aeb6bf;
   --global-footer-link-color: #{$white-color};
   --global-distill-app-color: #{$grey-color-light};
-  --global-divider-color: #424246;
+  --global-divider-color: rgba(255, 255, 255, 0.1);
   --global-card-bg-color: #17191b;
-  --global-soft-bg-color: #202428;
-  --global-soft-border-color: #30363d;
-  --global-muted-text-color: #aeb6bf;
-  --global-nav-bg-color: rgba(21, 23, 25, 0.9);
-  --global-accent-soft-color: #193138;
-  --global-shadow-color: rgba(0, 0, 0, 0.18);
+  --global-soft-bg-color: #1f2428;
+  --global-soft-border-color: #2d343b;
+  --global-muted-text-color: #a4b0ba;
+  --global-nav-bg-color: rgba(23, 25, 27, 0.84);
+  --global-accent-soft-color: rgba(55, 181, 207, 0.14);
+  --global-shadow-color: rgba(0, 0, 0, 0.28);
+  --global-surface-elevated: rgba(31, 36, 40, 0.72);
+  --global-hero-glow: radial-gradient(66% 54% at 50% 0%, rgba(55, 181, 207, 0.14) 0%, rgba(55, 181, 207, 0.035) 50%, transparent 100%);
+  --global-grid-dot-color: rgba(55, 181, 207, 0.16);
+  --global-award-bg-color: rgba(245, 158, 11, 0.14);
+  --global-award-text-color: #fbbf24;
+  --global-award-border-color: rgba(245, 158, 11, 0.28);
   --global-back-to-top-bg-color: rgba(
     #{color.channel($white-color, "red", $space: rgb)},
     #{color.channel($white-color, "green", $space: rgb)},
@@ -116,17 +129,17 @@ html[data-theme="dark"] {
   --global-newsletter-text-color: #{$grey-color-dark};
 
   --global-tip-block: #42b983;
-  --global-tip-block-bg: #e2f5ec;
-  --global-tip-block-text: #215d42;
-  --global-tip-block-title: #359469;
+  --global-tip-block-bg: rgba(66, 185, 131, 0.12);
+  --global-tip-block-text: #a7f3d0;
+  --global-tip-block-title: #6ee7b7;
   --global-warning-block: #e7c000;
-  --global-warning-block-bg: #fff8d8;
-  --global-warning-block-text: #6b5900;
-  --global-warning-block-title: #b29400;
-  --global-danger-block: #c00;
-  --global-danger-block-bg: #ffe0e0;
-  --global-danger-block-text: #600;
-  --global-danger-block-title: #c00;
+  --global-warning-block-bg: rgba(231, 192, 0, 0.12);
+  --global-warning-block-text: #fde68a;
+  --global-warning-block-title: #fcd34d;
+  --global-danger-block: #f87171;
+  --global-danger-block-bg: rgba(248, 113, 113, 0.12);
+  --global-danger-block-text: #fecaca;
+  --global-danger-block-title: #fca5a5;
 
   .only-light {
     display: none;

@@ -454,7 +454,7 @@ third_party_libraries:
     version: "5.5.0"
   google_fonts:
     url:
-      fonts: "https://fonts.loli.net/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700&display=swap"
+      fonts: "https://fonts.loli.net/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700&display=swap"
   highlightjs:
     integrity:
       css:

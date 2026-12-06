@@ -1,6 +1,6 @@
 {% assign profile = site.data[site.active_lang].profile %}
 {% if profile.experience %}
-  <section class="about-section experience-section" aria-labelledby="experience-heading">
+  <section class="about-section experience-section reveal-section" aria-labelledby="experience-heading">
     <h2 id="experience-heading">{{ profile.experience_heading }}</h2>
     <ol class="experience-timeline">
       {% for item in profile.experience %}

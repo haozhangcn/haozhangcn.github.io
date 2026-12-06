@@ -1,38 +1,70 @@
 {% assign profile = site.data[site.active_lang].profile %}
-<section class="about-hero" aria-labelledby="about-profile-heading">
-  <p class="about-kicker">{{ profile.kicker }}</p>
-  <div class="about-affiliation">{{ profile.affiliation | markdownify }}</div>
-  <p class="about-address"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ profile.address }}</p>
-  <p class="about-lead" id="about-profile-heading">{{ profile.lead }}</p>
-
-  <div class="about-summary">
-    {% for paragraph in profile.bio %}
-      {{ paragraph | markdownify }}
-    {% endfor %}
-
-    {% assign research_prefix = profile.research.prefix | markdownify | remove: '<p>' | remove: '</p>' %}
-    {% assign research_suffix = profile.research.suffix | markdownify | remove: '<p>' | remove: '</p>' %}
-    <p class="about-research-output">
-      {{ research_prefix }}
-      {% include scholar_metrics.liquid %}
-      {{ research_suffix }}
-    </p>
-
-    {{ profile.service | markdownify }}
+<section class="about-hero" id="about-profile-heading" aria-labelledby="about-profile-lead">
+  <div class="spectrum-hero-backdrop" aria-hidden="true">
+    <canvas class="spectrum-hero-canvas" id="spectrum-hero-canvas"></canvas>
   </div>
+  <div class="about-hero-inner">
+    <p class="about-kicker">{{ profile.kicker }}</p>
+    <div class="about-affiliation">{{ profile.affiliation | markdownify }}</div>
+    <p class="about-address"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ profile.address }}</p>
+    <p class="about-lead" id="about-profile-lead">{{ profile.lead }}</p>
 
-  <div class="about-actions">
-    <a class="about-button primary" href="{{ '/publications/' | relative_url }}">{{ profile.actions.publications }}</a>
-    <a class="about-button" href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" target="_blank" rel="noopener noreferrer">
-      {{- profile.actions.scholar -}}
-    </a>
-    <a class="about-button" href="{{ site.cv_url | prepend: '/assets/pdf/' | relative_url }}" target="_blank" rel="noopener noreferrer">
-      {{- profile.actions.cv -}}
-    </a>
+    <div class="about-summary">
+      {% for paragraph in profile.bio %}
+        {{ paragraph | markdownify }}
+      {% endfor %}
+
+      {% assign research_prefix = profile.research.prefix | markdownify | remove: '<p>' | remove: '</p>' %}
+      {% assign research_suffix = profile.research.suffix | markdownify | remove: '<p>' | remove: '</p>' %}
+      <p class="about-research-output">
+        {{ research_prefix }}
+        {% include scholar_metrics.liquid %}
+        {{ research_suffix }}
+      </p>
+
+      {{ profile.service | markdownify }}
+    </div>
+
+    <div class="about-actions">
+      <a class="about-button primary" href="{{ '/publications/' | relative_url }}">{{ profile.actions.publications }}</a>
+      <a class="about-button" href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" target="_blank" rel="noopener noreferrer">
+        {{- profile.actions.scholar -}}
+      </a>
+      <a class="about-button" href="{{ site.cv_url | prepend: '/assets/pdf/' | relative_url }}" target="_blank" rel="noopener noreferrer">
+        {{- profile.actions.cv -}}
+      </a>
+    </div>
+
+    {% if profile.metrics.bento %}
+      <div class="metric-bento" aria-label="{{ profile.metrics.aria_label }}">
+        {% for item in profile.metrics.bento %}
+          {% if item.external_scholar %}
+            <a
+              class="metric-bento-card"
+              href="https://scholar.google.com/citations?user={{ site.scholar_userid }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="metric-bento-value" {% if item.metric_key %}data-gs-metric="{{ item.metric_key }}" data-countup="true"{% endif %}>
+                {{- item.value -}}
+              </span>
+              <span class="metric-bento-label">{{ item.label }}</span>
+              <span class="metric-bento-sub">{{ item.sub }}</span>
+            </a>
+          {% else %}
+            <a class="metric-bento-card" href="{{ item.href | relative_url }}">
+              <span class="metric-bento-value">{{ item.value }}</span>
+              <span class="metric-bento-label">{{ item.label }}</span>
+              <span class="metric-bento-sub">{{ item.sub }}</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
 </section>
 
-<section class="about-section research-section" aria-labelledby="research-interests-heading">
+<section class="about-section research-section reveal-section" aria-labelledby="research-interests-heading">
   <h2 id="research-interests-heading">{{ profile.interests_heading }}</h2>
   <div class="research-grid">
     {% for interest in profile.interests %}

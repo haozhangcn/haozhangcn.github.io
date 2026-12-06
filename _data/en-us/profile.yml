@@ -35,7 +35,41 @@ service: >-
 metrics:
   aria_label: Live Google Scholar metrics
   citations: Google Scholar citations
+  citations_short: Citations
   h_index: Google Scholar H-index
+  h_index_short: H-index
+  bento:
+    - value: "30+"
+      label: Publications
+      sub: IEEE COMST · JSAC · TIFS
+      href: /publications/
+    - value: "1104"
+      metric_key: citations
+      label: Citations
+      sub: Google Scholar · Live
+      external_scholar: true
+    - value: "19"
+      metric_key: hindex
+      label: H-Index
+      sub: Google Scholar · Live
+      external_scholar: true
+    - value: "2"
+      label: ESI Highly Cited
+      sub: "& 1 Cover Story"
+      href: /publications/
+toc_nav:
+  aria_label: Page sections
+  items:
+    - id: about-profile-heading
+      label: Overview
+    - id: research-interests-heading
+      label: Research
+    - id: experience-heading
+      label: Education
+    - id: news-heading
+      label: News
+    - id: selected-publications-heading
+      label: Publications
 actions:
   publications: View publications
   scholar: Google Scholar
