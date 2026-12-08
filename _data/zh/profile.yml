@@ -32,11 +32,12 @@ metrics:
   h_index: 谷歌学术H指数
   h_index_short: H指数
   bento:
-    - value: "30+"
+    - value: "38"
+      auto_bib_count: true
       label: 发表论文
-      sub: COMST · JSAC · TIFS
+      sub: IEEE COMST · JSAC · TIFS
       href: /publications/
-    - value: "1104"
+    - value: "1110"
       metric_key: citations
       label: 谷歌学术引用
       sub: 实时同步

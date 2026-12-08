@@ -4,7 +4,7 @@ module.exports = {
   output: "_site/assets/css/",
   skippedContentGlobs: ["_site/assets/**/*.html"],
   safelist: {
-    standard: ["js-reveal", "is-visible", "is-active", "transition", "table-dark"],
+    standard: ["js-reveal", "is-visible", "is-active", "is-loaded", "transition", "table-dark"],
     deep: [/view-transition/],
   },
 };

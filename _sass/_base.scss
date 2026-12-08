@@ -2941,8 +2941,8 @@ footer.sticky-bottom {
   border-top: 1px solid var(--global-divider-color);
   color: var(--global-muted-text-color);
   font-size: 0.72rem;
-  padding-bottom: 1rem;
-  padding-top: 1rem;
+  padding-bottom: 1.15rem;
+  padding-top: 1.15rem;
 
   img {
     vertical-align: text-bottom;
@@ -2951,6 +2951,32 @@ footer.sticky-bottom {
   .footer-stats {
     margin-top: 0.3rem;
     opacity: 0.85;
+  }
+}
+
+.footer-flex {
+  align-items: center;
+  display: flex;
+  gap: 1.25rem;
+  justify-content: space-between;
+}
+
+.footer-meta {
+  min-width: 0;
+}
+
+.footer-visitor-map {
+  border: 1px solid var(--global-soft-border-color);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px var(--global-shadow-color);
+  display: none;
+  flex: 0 0 auto;
+  line-height: 0;
+  overflow: hidden;
+  width: 240px;
+
+  &.is-loaded {
+    display: block;
   }
 }
 
@@ -3065,6 +3091,11 @@ html.js-reveal .reveal-section {
 
   .page-services .page-content > ul {
     columns: 1;
+  }
+
+  .footer-flex {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .about-page .post-title {
@@ -3199,6 +3230,11 @@ html.js-reveal .reveal-section {
 
   .page-services .page-content > ul {
     columns: 1;
+  }
+
+  .footer-flex {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .news .news-item .news-date {

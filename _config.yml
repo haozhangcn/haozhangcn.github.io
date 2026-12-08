@@ -389,6 +389,8 @@ lazy_loading_images: true # enables lazy loading of images (recommended)
 # -----------------------------------------------------------------------------
 
 enable_vercount_analytics: true # enables lightweight PV/UV visitor counter (https://vercount.one/)
+enable_visitor_map: true # enables global visitor world map widget in footer (https://mapmyvisitors.com/)
+visitor_map_id: kYcJGti-gQUTsq9jbpOdRdc76iwwRnqebOil_yHkiUI # your MapMyVisitors / ClustrMaps token
 enable_google_analytics: false # enables google analytics
 enable_cronitor_analytics: false # enables cronitor RUM analytics
 enable_pirsch_analytics: false # enables Pirsch analytics (https://pirsch.io/)

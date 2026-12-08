@@ -36,6 +36,7 @@
     </div>
 
     {% if profile.metrics.bento %}
+      {% capture auto_pub_count %}{% bibliography_count %}{% endcapture %}
       <div class="metric-bento" aria-label="{{ profile.metrics.aria_label }}">
         {% for item in profile.metrics.bento %}
           {% if item.external_scholar %}
@@ -53,7 +54,9 @@
             </a>
           {% else %}
             <a class="metric-bento-card" href="{{ item.href | relative_url }}">
-              <span class="metric-bento-value">{{ item.value }}</span>
+              <span class="metric-bento-value">
+                {%- if item.auto_bib_count -%}{{- auto_pub_count | strip -}}{%- else -%}{{- item.value -}}{%- endif -%}
+              </span>
               <span class="metric-bento-label">{{ item.label }}</span>
               <span class="metric-bento-sub">{{ item.sub }}</span>
             </a>

@@ -292,11 +292,55 @@
     updateActive();
   };
 
+  // 5. Lazy-loaded global visitor world map in footer (non-blocking, custom teal theme)
+  const initVisitorMap = () => {
+    const container = document.querySelector(".footer-visitor-map[data-visitor-map-id]");
+    if (!container) return;
+    const token = container.getAttribute("data-visitor-map-id");
+    if (!token) return;
+
+    let loaded = false;
+    const mount = () => {
+      if (loaded) return;
+      loaded = true;
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.id = "mapmyvisitors";
+      script.src =
+        "https://mapmyvisitors.com/map.js?cl=37b5cf&w=240&t=tt&co=13262f&ct=e8eaed&cmo=38bdf8&cmn=fbbf24&d=" +
+        encodeURIComponent(token);
+      script.onload = () => {
+        container.classList.add("is-loaded");
+      };
+      script.onerror = () => {
+        container.remove();
+      };
+      container.appendChild(script);
+    };
+
+    const footer = container.closest("footer") || container;
+    if (window.IntersectionObserver) {
+      const io = new IntersectionObserver(
+        (entries, observer) => {
+          if (entries[0] && entries[0].isIntersecting) {
+            mount();
+            observer.disconnect();
+          }
+        },
+        { rootMargin: "320px 0px" }
+      );
+      io.observe(footer);
+    } else {
+      window.addEventListener("load", mount, { once: true });
+    }
+  };
+
   const boot = () => {
     initSpectrumCanvas();
     initScholarMetrics();
     initScrollReveal();
     initSectionSpy();
+    initVisitorMap();
   };
 
   if (document.readyState === "loading") {

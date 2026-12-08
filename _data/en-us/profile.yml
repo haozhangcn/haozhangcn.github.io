@@ -39,11 +39,12 @@ metrics:
   h_index: Google Scholar H-index
   h_index_short: H-index
   bento:
-    - value: "30+"
+    - value: "38"
+      auto_bib_count: true
       label: Publications
       sub: IEEE COMST · JSAC · TIFS
       href: /publications/
-    - value: "1104"
+    - value: "1110"
       metric_key: citations
       label: Citations
       sub: Google Scholar · Live

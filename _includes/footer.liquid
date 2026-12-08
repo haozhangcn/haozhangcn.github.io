@@ -28,10 +28,21 @@
   {% endif %}
 {% endcapture %}
 
+{% capture footer_inner %}
+  <div class="footer-flex">
+    <div class="footer-meta">
+      {{ footer_contents }}
+    </div>
+    {% if site.enable_visitor_map and site.visitor_map_id %}
+      <div class="footer-visitor-map" data-visitor-map-id="{{ site.visitor_map_id }}" aria-label="Global visitor map"></div>
+    {% endif %}
+  </div>
+{% endcapture %}
+
 {% if site.footer_fixed %}
   <footer class="fixed-bottom" role="contentinfo">
     <div class="container mt-0">
-      {{ footer_contents }}
+      {{ footer_inner }}
     </div>
   </footer>
 {% else %}
@@ -41,7 +52,7 @@
     {% endif %}
 
     <div class="container">
-      {{ footer_contents }}
+      {{ footer_inner }}
     </div>
   </footer>
 {% endif %}
