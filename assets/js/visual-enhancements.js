@@ -174,38 +174,25 @@
       });
     };
 
-    const cacheKey = "hz_gs_metrics_v1";
-    try {
-      const cached = sessionStorage.getItem(cacheKey);
-      if (cached) {
-        applyMetrics(JSON.parse(cached));
-        return;
-      }
-    } catch (_) {
-      // Ignore storage restrictions
-    }
-
     const fetchJson = (url) => {
       const ctrl = new AbortController();
       const timer = window.setTimeout(() => ctrl.abort(), 5000);
-      return fetch(url, { signal: ctrl.signal })
+      return fetch(url, { signal: ctrl.signal, cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null)
         .finally(() => window.clearTimeout(timer));
     };
 
-    const base = "https://cdn.jsdelivr.net/gh/haozhangcn/haozhangcn.github.io@gs";
-    Promise.all([fetchJson(`${base}/citation.json`), fetchJson(`${base}/h.json`)]).then(([cit, h]) => {
+    // Read the gs branch directly and bypass intermediary caches so updated
+    // citation.json values appear on the next page load.
+    const base = "https://raw.githubusercontent.com/haozhangcn/haozhangcn.github.io/gs";
+    const cacheBuster = `?t=${Date.now()}`;
+    Promise.all([fetchJson(`${base}/citation.json${cacheBuster}`), fetchJson(`${base}/h.json${cacheBuster}`)]).then(([cit, h]) => {
       const data = {};
-      if (cit && cit.message) data.citations = cit.message;
-      if (h && h.message) data.hindex = h.message;
+      if (cit && cit.message != null) data.citations = cit.message;
+      if (h && h.message != null) data.hindex = h.message;
       if (Object.keys(data).length > 0) {
         applyMetrics(data);
-        try {
-          sessionStorage.setItem(cacheKey, JSON.stringify(data));
-        } catch (_) {
-          // Ignore storage restrictions
-        }
       }
     });
   };
@@ -306,9 +293,7 @@
       const script = document.createElement("script");
       script.type = "text/javascript";
       script.id = "mapmyvisitors";
-      script.src =
-        "https://mapmyvisitors.com/map.js?cl=37b5cf&w=240&t=tt&co=13262f&ct=e8eaed&cmo=38bdf8&cmn=fbbf24&d=" +
-        encodeURIComponent(token);
+      script.src = "https://mapmyvisitors.com/map.js?cl=37b5cf&w=240&t=tt&co=13262f&ct=e8eaed&cmo=38bdf8&cmn=fbbf24&d=" + encodeURIComponent(token);
       script.onload = () => {
         container.classList.add("is-loaded");
       };
