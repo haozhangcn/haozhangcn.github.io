@@ -2931,10 +2931,7 @@ footer.sticky-bottom {
 }
 
 .footer-flex {
-  align-items: center;
-  display: flex;
-  gap: 1.25rem;
-  justify-content: space-between;
+  text-align: center;
 }
 
 .footer-meta {
@@ -3052,11 +3049,6 @@ html.js-reveal .reveal-section {
 
   .page-services .page-content > ul {
     columns: 1;
-  }
-
-  .footer-flex {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .about-page .post-title {
@@ -3210,11 +3202,6 @@ html.js-reveal .reveal-section {
 
   .page-services .page-content > ul {
     columns: 1;
-  }
-
-  .footer-flex {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .news .news-item .news-date {
