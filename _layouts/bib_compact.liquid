@@ -1,6 +1,10 @@
 ---
 ---
 <article class="compact-publication compact-publication--list" id="{{ entry.key }}">
+  {% assign compact_note = entry.note %}
+  {% if site.active_lang == 'zh' and entry.note_zh %}
+    {% assign compact_note = entry.note_zh %}
+  {% endif %}
   {% if entry.doi %}
     {% assign doi_url = entry.doi %}
     {% unless entry.doi contains '://' %}
@@ -57,6 +61,9 @@
       {% if entry.pages != blank %}, pp. {{ entry.pages }}{% endif %}
       {% if entry.year %}, {{ entry.year }}{% endif %}.
     </span>
+    {% if compact_note -%}
+      <span class="compact-publication-note">{{ compact_note | strip }}</span>
+    {%- endif %}
 
     {% include publication_links.liquid inline=true %}
 

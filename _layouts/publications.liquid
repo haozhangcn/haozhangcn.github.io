@@ -29,12 +29,10 @@ layout: page
 </section>
 
 <section class="publication-intro-section">
-  <h2>{{ publication_page.preprints_heading }}</h2>
-  <ol class="publication-notes">
-    {% for preprint in publication_page.preprints %}
-      <li>{{ preprint.text | markdownify }}</li>
-    {% endfor %}
-  </ol>
+  <h2>{{ publication_page.manuscripts_heading }}</h2>
+  <div class="publications">
+    {% bibliography --file manuscripts.bib --template bib_compact --query @misc %}
+  </div>
 </section>
 
 {% include bib_search.liquid placeholder=publication_page.search_placeholder %}
