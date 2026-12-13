@@ -2945,14 +2945,15 @@ footer.sticky-bottom {
   border: 1px solid var(--global-soft-border-color);
   border-radius: 10px;
   box-shadow: 0 6px 18px var(--global-shadow-color);
-  display: none;
   flex: 0 0 auto;
-  line-height: 0;
   overflow: hidden;
-  width: 240px;
+  width: 100%;
+  max-width: 420px;
 
-  &.is-loaded {
+  img {
     display: block;
+    height: auto;
+    width: 100%;
   }
 }
 
