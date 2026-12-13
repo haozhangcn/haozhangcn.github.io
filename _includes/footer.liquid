@@ -33,11 +33,6 @@
     <div class="footer-meta">
       {{ footer_contents }}
     </div>
-    {% if site.enable_visitor_map and site.visitor_map_url and site.visitor_map_image_url %}
-      <a class="footer-visitor-map" href="{{ site.visitor_map_url }}" aria-label="Visitor countries">
-        <img src="{{ site.visitor_map_image_url }}" alt="Visitor countries" loading="lazy">
-      </a>
-    {% endif %}
   </div>
 {% endcapture %}
 

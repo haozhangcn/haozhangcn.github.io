@@ -2941,22 +2941,6 @@ footer.sticky-bottom {
   min-width: 0;
 }
 
-.footer-visitor-map {
-  border: 1px solid var(--global-soft-border-color);
-  border-radius: 10px;
-  box-shadow: 0 6px 18px var(--global-shadow-color);
-  flex: 0 0 auto;
-  overflow: hidden;
-  width: 100%;
-  max-width: 420px;
-
-  img {
-    display: block;
-    height: auto;
-    width: 100%;
-  }
-}
-
 html[lang^="zh"] {
   .about-page .post-title,
   .standard-page .page-hero .post-title {

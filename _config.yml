@@ -389,9 +389,6 @@ lazy_loading_images: true # enables lazy loading of images (recommended)
 # -----------------------------------------------------------------------------
 
 enable_vercount_analytics: true # enables lightweight PV/UV visitor counter (https://vercount.one/)
-enable_visitor_map: true # enables the VisitorDots flag counter in the footer
-visitor_map_url: "https://www.visitordots.com/details/vd_MAQ7HIPEQT6HbC8VQRS5Fvbq"
-visitor_map_image_url: "https://map.visitordots.com/flags/145246178876878.svg?theme=light&columns=4&max=24"
 enable_google_analytics: false # enables google analytics
 enable_cronitor_analytics: false # enables cronitor RUM analytics
 enable_pirsch_analytics: false # enables Pirsch analytics (https://pirsch.io/)
