@@ -1,37 +1,37 @@
 # Citation updater
 
-The updater fetches Google Scholar statistics and writes the existing `gs.json`,
-`citation.json`, `h.json`, and `pubs/*.json` formats. Only a successful run on
-`main` publishes the data. Failed fetches do not overwrite the `gs` branch.
+The Citation workflow reads the public Scholar profile identified by the
+`GOOGLE_SCHOLAR_ID` Actions secret. Only successful runs on `main` publish
+`gs.json`, `citation.json`, `h.json`, and `pubs/*.json` to the `gs` branch.
+If fetching or validation fails, the existing data and timestamp stay intact.
 
-## Connectivity
+## Connections
 
-The November 14 live test confirmed that direct requests timed out and a free
-proxy initialized successfully but could not fetch the Scholar author profile.
-This does not identify the exact HTTP response or prove a particular blocking
-mechanism. A proxy being reachable is not proof that it can reach Scholar.
+The updater tries a direct connection, a free proxy, then a fresh direct
+connection. Each attempt has a 120-second timeout. Both scholarly sessions
+use the selected connection so that direct requests do not depend on proxy
+discovery.
 
-To use an existing HTTP/HTTPS proxy that supports Google Scholar, add the
-repository Actions secret `GOOGLE_SCHOLAR_PROXY`, containing the full proxy URL
-(e.g. `http://username:password@proxy-host:port`). Keep credentials in Secrets,
-not in source files. The existing `GOOGLE_SCHOLAR_ID` secret is still required.
-No service is purchased or provisioned by this change.
+If you already use a Scholar-compatible proxy, you can set the optional
+`GOOGLE_SCHOLAR_PROXY` Actions secret to its full URL. The updater then tries
+that proxy first, followed by direct access and a free proxy. Keep credentials
+in GitHub Secrets.
 
-When configured, attempts use the configured proxy, direct access, then a free
-proxy. Otherwise the sequence remains direct, free proxy, direct. Each attempt
-has a 120-second process timeout. A configured-proxy failure is sanitized to
-avoid printing credentials. Failed runs remain failures; old data is not
-represented as newly fetched data.
+[free-proxy issue 66](https://github.com/jundymek/free-proxy/issues/66)
+tracks two columns removed from the proxy list. During discovery, the updater
+allows the missing country code and HTTPS columns because scholarly uses
+neither filter. It still checks the address, protocol, and anonymity columns.
+Revisit this workaround when updating the pinned free-proxy version.
 
 ## Testing
 
-Run `python -m unittest discover -s gs -v` for offline regression tests.
-PRs and relevant branch pushes run these tests without contacting Scholar.
-For a live test, use Actions > Citation > Run workflow and select the
-`fix/citation-fetch-reliability` branch (or the branch containing this change).
-Only `main` publishes; a branch dispatch validates fetching and output creation.
+From the repository root, install the dependencies and run the offline tests.
 
-Twelve regression tests pass locally. The earlier live test failed:
-https://github.com/haozhangcn/haozhangcn.github.io/actions/runs/43571462530
-Live success with a configured proxy has not yet been verified. Do not treat
-passing offline tests as proof that citation updates have resumed.
+```sh
+python -m pip install -r gs/requirements.txt
+python -m unittest discover -s gs -v
+```
+
+For a live fetch without publishing, select a non-main branch in
+**Actions → Citation → Run workflow**. Check the **Fetch Google Scholar data**
+step to confirm the connection succeeded. Pull request tests use fixtures.

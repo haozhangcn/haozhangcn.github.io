@@ -20,8 +20,8 @@ def validate_author(author):
     for field in ("citedby", "hindex"):
         if type(author.get(field)) is not int or author[field] < 0:
             raise ValueError(f"Missing or invalid {field}")
-    if not isinstance(author.get("publications"), list):
-        raise ValueError("Missing publications list")
+    if not isinstance(author.get("publications"), list) or not author["publications"]:
+        raise ValueError("Missing or empty publications list")
     seen = set()
     for publication in author["publications"]:
         pub_id = publication.get("author_pub_id", "")
@@ -36,6 +36,21 @@ def validate_author(author):
     return author
 
 
+def initialize_free_proxy(proxy):
+    from fp.fp import FreeProxy
+
+    # free-proxy#66: the list no longer includes code or https. scholarly
+    # requests neither country nor HTTPS filtering, so neither field is read.
+    # Keep the other checks and limit the workaround to proxy discovery.
+    required = FreeProxy._REQUIRED_COLUMNS
+    try:
+        FreeProxy._REQUIRED_COLUMNS = ("ip:port", "protocol", "anonymity")
+        if not proxy.FreeProxies(timeout=1, wait_time=10):
+            raise RuntimeError("Free-proxy initialization failed")
+    finally:
+        FreeProxy._REQUIRED_COLUMNS = required
+
+
 def fetch_once(mode, scholar_id):
     # Import only in the worker: each attempt gets fresh scholarly sessions.
     from scholarly import ProxyGenerator, scholarly
@@ -47,12 +62,13 @@ def fetch_once(mode, scholar_id):
     if mode == "configured-proxy":
         print("Stage: initialize configured proxy", flush=True)
         url = os.environ["GOOGLE_SCHOLAR_PROXY"].strip()
-        if not proxy.SingleProxy(http=url, https=url):
+        # scholarly 1.7.11 reuses http for HTTPS when the second argument is
+        # omitted. Passing an http:// URL twice produces https://http://...
+        if not proxy.SingleProxy(http=url):
             raise RuntimeError("Configured proxy could not be initialized")
     if mode == "free-proxy":
         print("Stage: initialize free proxy", flush=True)
-        if not proxy.FreeProxies(timeout=1, wait_time=10):
-            raise RuntimeError("Free-proxy initialization failed")
+        initialize_free_proxy(proxy)
     # Omitting the secondary generator makes scholarly fetch free proxies again,
     # even when the primary generator is configured for a direct connection.
     scholarly.use_proxy(proxy, proxy)

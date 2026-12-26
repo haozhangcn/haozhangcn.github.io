@@ -9,6 +9,9 @@ import types
 import unittest
 from unittest.mock import Mock, patch
 
+from fp.errors import FreeProxyException
+from fp.fp import FreeProxy
+
 import google
 
 AUTHOR = {"citedby": 1074, "hindex": 19, "publications": [
@@ -52,7 +55,7 @@ class CitationTests(unittest.TestCase):
              patch.dict(os.environ, GOOGLE_SCHOLAR_PROXY="http://proxy:8080"), \
              patch.object(google.logging, "getLogger"):
             self.assertEqual(google.fetch_once("configured-proxy", "author"), AUTHOR)
-        proxy.SingleProxy.assert_called_once_with(http="http://proxy:8080", https="http://proxy:8080")
+        proxy.SingleProxy.assert_called_once_with(http="http://proxy:8080")
         client.use_proxy.assert_called_once_with(proxy, proxy)
         proxy.FreeProxies.assert_not_called()
 
@@ -76,6 +79,31 @@ class CitationTests(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertEqual(run.call_args.args[0][-2], "direct")
         self.assertEqual(run.call_args.kwargs["timeout"], 120)
+
+    def test_proxy_list_without_code_or_https(self):
+        table = b"""<table id="list">
+            <tr><th>Protocol</th><th>IP:Port</th><th>Anonymity</th></tr>
+            <tr><td>HTTP</td><td>192.0.2.1:8080</td><td>elite</td></tr>
+            <tr><td>SOCKS5</td><td>192.0.2.2:1080</td><td>elite</td></tr>
+        </table>"""
+        original = FreeProxy._REQUIRED_COLUMNS
+        proxy = Mock()
+        def discover(**kwargs):
+            self.assertEqual(FreeProxy()._parse_proxy_list(table), ["192.0.2.1:8080"])
+            return True
+        proxy.FreeProxies.side_effect = discover
+        google.initialize_free_proxy(proxy)
+        proxy.FreeProxies.assert_called_once()
+        self.assertEqual(FreeProxy._REQUIRED_COLUMNS, original)
+
+    def test_proxy_list_still_requires_protocol(self):
+        table = b'<table id="list"><tr><th>IP:Port</th><th>Anonymity</th></tr></table>'
+        original = FreeProxy._REQUIRED_COLUMNS
+        proxy = Mock()
+        proxy.FreeProxies.side_effect = lambda **kw: FreeProxy()._parse_proxy_list(table)
+        with self.assertRaisesRegex(FreeProxyException, "protocol"):
+            google.initialize_free_proxy(proxy)
+        self.assertEqual(FreeProxy._REQUIRED_COLUMNS, original)
 
     def test_timeout_falls_back_to_proxy(self):
         calls = []
@@ -136,7 +164,7 @@ class CitationTests(unittest.TestCase):
                 self.assertEqual(json.loads((output / path).read_text())["message"], count)
 
     def test_invalid_data_does_not_touch_output(self):
-        for bad in ({}, {**AUTHOR, "citedby": -1},
+        for bad in ({}, {**AUTHOR, "citedby": -1}, {**AUTHOR, "publications": []},
                     {**AUTHOR, "publications": [{"author_pub_id": "../../escape", "num_citations": 1}]}):
             with tempfile.TemporaryDirectory() as tmp:
                 output = Path(tmp) / "results"

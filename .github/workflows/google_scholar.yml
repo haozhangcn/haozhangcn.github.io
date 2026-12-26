@@ -31,6 +31,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: gs/requirements.txt
+      - name: Install citation dependencies
+        run: python -m pip install --requirement gs/requirements.txt
       - name: Test citation updater
         run: python -m unittest discover -s gs -v
 
@@ -78,4 +82,3 @@ jobs:
           git commit -m "Updated Citation Data"
           remote_repo="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push "${remote_repo}" HEAD:gs --force
-
