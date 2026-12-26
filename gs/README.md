@@ -17,11 +17,12 @@ If you already use a Scholar-compatible proxy, you can set the optional
 that proxy first, followed by direct access and a free proxy. Keep credentials
 in GitHub Secrets.
 
-The free-proxy fallback reads the same provider’s protocol-prefixed text feed.
-This avoids the [HTML table changes](https://github.com/jundymek/free-proxy/issues/66)
-that broke discovery. It accepts only HTTP proxy URLs with a public IPv4 address
-and a valid port, and tries to initialize at most three candidates. HTTPS
-certificate verification stays enabled for Scholar requests.
+The free-proxy fallback looks up the address and protocol by column name.
+The provider [removed two other columns](https://github.com/jundymek/free-proxy/issues/66)
+and started marking HTTP proxies that support HTTPS as `HTTPS`. The adapter
+for free-proxy 1.3.1 accepts either label and checks for a public IPv4 address
+and valid port before trying up to three candidates. Scholar requests still
+use HTTPS with certificate verification.
 
 ## Testing
 

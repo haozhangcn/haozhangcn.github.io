@@ -1,5 +1,4 @@
 import copy
-from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -9,6 +8,8 @@ import tempfile
 import types
 import unittest
 from unittest.mock import Mock, patch
+
+from fp.errors import FreeProxyException
 
 import google
 
@@ -78,26 +79,30 @@ class CitationTests(unittest.TestCase):
         self.assertEqual(run.call_args.args[0][-2], "direct")
         self.assertEqual(run.call_args.kwargs["timeout"], 120)
 
-    def test_proxy_feed_accepts_only_public_http_endpoints(self):
-        feed = b"""http://127.0.0.1:8080
-            http://169.254.169.254:80
-            http://10.0.0.5:8080
-            http://224.0.0.1:8080
-            socks5://8.8.8.8:1080
-            http://8.8.8.8:0
-            http://8.8.8.8:65536
-            http://user:pass@8.8.8.8:80
-            http://999.1.2.3:8080
-            http://8.8.8.8:8080
-        """
-        with patch.object(google, "urlopen", return_value=BytesIO(feed)) as request:
-            self.assertEqual(list(google.free_proxy_urls()), ["http://8.8.8.8:8080"])
-        request.assert_called_once_with(google.PROXY_LIST, timeout=10)
+    def test_proxy_table_without_code_and_https_columns(self):
+        table = b"""<table id="list">
+            <tr><th>Protocol</th><th>Country</th><th>IP:Port</th></tr>
+            <tr><td>HTTPS</td><td>US</td><td>8.8.8.8:8080</td></tr>
+            <tr><td>HTTP</td><td>US</td><td>1.1.1.1:3128</td></tr>
+            <tr><td>SOCKS5</td><td>US</td><td>8.8.8.8:1080</td></tr>
+        </table>"""
+        with patch("fp.fp.requests.get", return_value=Mock(content=table)):
+            self.assertEqual(list(google.free_proxy_urls()),
+                             ["http://8.8.8.8:8080", "http://1.1.1.1:3128"])
 
-    def test_empty_or_html_proxy_list_fails_cleanly(self):
-        for payload in (b"", b"<html>maintenance</html>"):
+    def test_proxy_table_requires_protocol(self):
+        table = b'<table id="list"><tr><th>IP:Port</th></tr></table>'
+        with patch("fp.fp.requests.get", return_value=Mock(content=table)):
+            with self.assertRaisesRegex(FreeProxyException, "protocol"):
+                list(google.free_proxy_urls())
+
+    def test_unusable_proxy_list_fails_cleanly(self):
+        invalid = ["127.0.0.1:8080", "169.254.169.254:80", "10.0.0.5:8080",
+                   "224.0.0.1:8080", "8.8.8.8:0", "8.8.8.8:65536",
+                   "user:pass@8.8.8.8:80", "999.1.2.3:8080"]
+        for endpoints in ([], invalid):
             proxy = Mock()
-            with patch.object(google, "urlopen", return_value=BytesIO(payload)):
+            with patch("fp.fp.FreeProxy.get_proxy_list", return_value=endpoints):
                 with self.assertRaisesRegex(RuntimeError, "No usable HTTP proxy"):
                     google.initialize_free_proxy(proxy)
             proxy.SingleProxy.assert_not_called()

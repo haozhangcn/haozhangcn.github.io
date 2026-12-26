@@ -11,13 +11,11 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timezone
-from urllib.request import urlopen
 
 AUTHOR_SECTIONS = ["basics", "indices", "counts", "publications"]
 ATTEMPT_MODES = ("direct", "free-proxy", "direct")
 ATTEMPT_TIMEOUT = 120
 WAIT_SECONDS = 10
-PROXY_LIST = "https://free-proxy-list.net/api/ssl-proxy-protocol.txt"
 
 
 def validate_author(author):
@@ -41,14 +39,18 @@ def validate_author(author):
 
 
 def free_proxy_urls():
-    # Use the provider's text feed. The HTML table changes column names
-    # and labels HTTP proxies that support CONNECT as HTTPS.
-    with urlopen(PROXY_LIST, timeout=10) as response:
-        payload = response.read(256 * 1024 + 1)
-    if len(payload) > 256 * 1024:
-        raise ValueError("Unexpected proxy list size")
-    for line in payload.decode("utf-8").splitlines():
-        match = re.fullmatch(r"http://([0-9.]{7,15}):([0-9]{1,5})", line.strip())
+    from fp.fp import FreeProxy
+
+    class ScholarProxyList(FreeProxy):
+        # free-proxy 1.3.1 requires two removed columns and rejects the
+        # provider's new HTTPS label for HTTP proxies supporting CONNECT.
+        _REQUIRED_COLUMNS = ("ip:port", "protocol")
+
+        def _criteria(self, row):
+            return row["protocol"].lower() in ("http", "https")
+
+    for endpoint in ScholarProxyList().get_proxy_list(repeat=False):
+        match = re.fullmatch(r"([0-9.]{7,15}):([0-9]{1,5})", endpoint)
         if not match:
             continue
         try:
