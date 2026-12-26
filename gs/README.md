@@ -8,7 +8,8 @@ If fetching or validation fails, the existing data and timestamp stay intact.
 ## Connections
 
 The updater tries a direct connection, a free proxy, then a fresh direct
-connection. Each attempt has a 120-second timeout. Both scholarly sessions
+connection. Direct attempts have a 45-second timeout. Proxy attempts have
+a 120-second limit including discovery and retries. Both scholarly sessions
 use the selected connection so that direct requests do not depend on proxy
 discovery.
 

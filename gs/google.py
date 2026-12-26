@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 AUTHOR_SECTIONS = ["basics", "indices", "counts", "publications"]
 ATTEMPT_MODES = ("direct", "free-proxy", "direct")
-ATTEMPT_TIMEOUT = 120
+ATTEMPT_TIMEOUT = {"direct": 45, "configured-proxy": 120, "free-proxy": 120}
 WAIT_SECONDS = 10
 
 
@@ -63,8 +63,12 @@ def free_proxy_urls():
 
 
 def initialize_free_proxy(proxy):
-    for url in islice(free_proxy_urls(), 3):
+    candidates = islice(free_proxy_urls(), 3)
+    for url in candidates:
         if proxy.SingleProxy(http=url):
+            # Initialization only checks connectivity. Allow scholarly 1.7.11
+            # to use the remaining candidates if the Scholar request fails.
+            proxy._set_proxy_generator(lambda previous: next(candidates))
             return
     raise RuntimeError("No usable HTTP proxy in the provider's list")
 
@@ -90,7 +94,7 @@ def fetch_once(mode, scholar_id):
     # Omitting the secondary generator makes scholarly fetch free proxies again,
     # even when the primary generator is configured for a direct connection.
     scholarly.use_proxy(proxy, proxy)
-    scholarly.set_timeout(20)
+    scholarly.set_timeout(5 if mode == "free-proxy" else 20)
     scholarly.set_retries(2)
     print("Stage: fetch author profile", flush=True)
     author = scholarly.search_author_id(scholar_id)
@@ -113,7 +117,7 @@ def fetch_author(scholar_id):
                     [sys.executable, str(Path(__file__).resolve()),
                      "--worker", mode, str(destination)],
                     env={**os.environ, "GOOGLE_SCHOLAR_ID": scholar_id},
-                    check=True, timeout=ATTEMPT_TIMEOUT,
+                    check=True, timeout=ATTEMPT_TIMEOUT[mode],
                 )
                 author = validate_author(json.loads(destination.read_text()))
                 print(f"Attempt {attempt} succeeded ({mode})", flush=True)

@@ -77,7 +77,7 @@ class CitationTests(unittest.TestCase):
             self.assertEqual(google.fetch_author("author"), AUTHOR)
         self.assertEqual(run.call_count, 1)
         self.assertEqual(run.call_args.args[0][-2], "direct")
-        self.assertEqual(run.call_args.kwargs["timeout"], 120)
+        self.assertEqual(run.call_args.kwargs["timeout"], 45)
 
     def test_proxy_table_without_code_and_https_columns(self):
         table = b"""<table id="list">
@@ -115,6 +115,18 @@ class CitationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "No usable HTTP proxy"):
                 google.initialize_free_proxy(proxy)
         self.assertEqual(proxy.SingleProxy.call_count, 3)
+
+    def test_scholar_retry_uses_remaining_candidates_without_refetching(self):
+        proxy = Mock()
+        proxy.SingleProxy.side_effect = [False, True]
+        urls = [f"http://192.0.2.{n}:80" for n in range(1, 6)]
+        with patch.object(google, "free_proxy_urls", return_value=urls) as feed:
+            google.initialize_free_proxy(proxy)
+            retry = proxy._set_proxy_generator.call_args.args[0]
+            self.assertEqual(retry(urls[1]), urls[2])
+            with self.assertRaises(StopIteration):
+                retry(urls[2])
+            feed.assert_called_once()
 
     def test_timeout_falls_back_to_proxy(self):
         calls = []
