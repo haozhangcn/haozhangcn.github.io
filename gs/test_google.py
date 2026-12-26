@@ -1,4 +1,5 @@
 import copy
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -8,9 +9,6 @@ import tempfile
 import types
 import unittest
 from unittest.mock import Mock, patch
-
-from fp.errors import FreeProxyException
-from fp.fp import FreeProxy
 
 import google
 
@@ -80,30 +78,38 @@ class CitationTests(unittest.TestCase):
         self.assertEqual(run.call_args.args[0][-2], "direct")
         self.assertEqual(run.call_args.kwargs["timeout"], 120)
 
-    def test_proxy_list_without_code_or_https(self):
-        table = b"""<table id="list">
-            <tr><th>Protocol</th><th>IP:Port</th><th>Anonymity</th></tr>
-            <tr><td>HTTP</td><td>192.0.2.1:8080</td><td>elite</td></tr>
-            <tr><td>SOCKS5</td><td>192.0.2.2:1080</td><td>elite</td></tr>
-        </table>"""
-        original = FreeProxy._REQUIRED_COLUMNS
-        proxy = Mock()
-        def discover(**kwargs):
-            self.assertEqual(FreeProxy()._parse_proxy_list(table), ["192.0.2.1:8080"])
-            return True
-        proxy.FreeProxies.side_effect = discover
-        google.initialize_free_proxy(proxy)
-        proxy.FreeProxies.assert_called_once()
-        self.assertEqual(FreeProxy._REQUIRED_COLUMNS, original)
+    def test_proxy_feed_accepts_only_public_http_endpoints(self):
+        feed = b"""http://127.0.0.1:8080
+            http://169.254.169.254:80
+            http://10.0.0.5:8080
+            http://224.0.0.1:8080
+            socks5://8.8.8.8:1080
+            http://8.8.8.8:0
+            http://8.8.8.8:65536
+            http://user:pass@8.8.8.8:80
+            http://999.1.2.3:8080
+            http://8.8.8.8:8080
+        """
+        with patch.object(google, "urlopen", return_value=BytesIO(feed)) as request:
+            self.assertEqual(list(google.free_proxy_urls()), ["http://8.8.8.8:8080"])
+        request.assert_called_once_with(google.PROXY_LIST, timeout=10)
 
-    def test_proxy_list_still_requires_protocol(self):
-        table = b'<table id="list"><tr><th>IP:Port</th><th>Anonymity</th></tr></table>'
-        original = FreeProxy._REQUIRED_COLUMNS
+    def test_empty_or_html_proxy_list_fails_cleanly(self):
+        for payload in (b"", b"<html>maintenance</html>"):
+            proxy = Mock()
+            with patch.object(google, "urlopen", return_value=BytesIO(payload)):
+                with self.assertRaisesRegex(RuntimeError, "No usable HTTP proxy"):
+                    google.initialize_free_proxy(proxy)
+            proxy.SingleProxy.assert_not_called()
+
+    def test_proxy_discovery_is_bounded(self):
         proxy = Mock()
-        proxy.FreeProxies.side_effect = lambda **kw: FreeProxy()._parse_proxy_list(table)
-        with self.assertRaisesRegex(FreeProxyException, "protocol"):
-            google.initialize_free_proxy(proxy)
-        self.assertEqual(FreeProxy._REQUIRED_COLUMNS, original)
+        proxy.SingleProxy.return_value = False
+        urls = [f"http://192.0.2.{n}:80" for n in range(1, 6)]
+        with patch.object(google, "free_proxy_urls", return_value=urls):
+            with self.assertRaisesRegex(RuntimeError, "No usable HTTP proxy"):
+                google.initialize_free_proxy(proxy)
+        self.assertEqual(proxy.SingleProxy.call_count, 3)
 
     def test_timeout_falls_back_to_proxy(self):
         calls = []
@@ -148,10 +154,14 @@ class CitationTests(unittest.TestCase):
                 client, proxy = Mock(), Mock()
                 client.fill.return_value = copy.deepcopy(AUTHOR)
                 module = types.SimpleNamespace(scholarly=client, ProxyGenerator=Mock(return_value=proxy))
-                with patch.dict(sys.modules, scholarly=module):
+                with patch.dict(sys.modules, scholarly=module), patch.object(
+                    google, "free_proxy_urls", return_value=["http://192.0.2.1:8080"]
+                ) as feed:
                     self.assertEqual(google.fetch_once(mode, "author"), AUTHOR)
                 client.use_proxy.assert_called_once_with(proxy, proxy)
-                self.assertEqual(proxy.FreeProxies.call_count, int(mode == "free-proxy"))
+                proxy.FreeProxies.assert_not_called()
+                self.assertEqual(feed.call_count, int(mode == "free-proxy"))
+                self.assertEqual(proxy.SingleProxy.call_count, int(mode == "free-proxy"))
 
     def test_output_contract(self):
         with tempfile.TemporaryDirectory() as tmp:

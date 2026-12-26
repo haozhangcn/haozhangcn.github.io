@@ -1,4 +1,6 @@
 """Fetch citation data without making free-proxy availability a prerequisite."""
+from ipaddress import IPv4Address
+from itertools import islice
 import json
 import logging
 import os
@@ -9,11 +11,13 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timezone
+from urllib.request import urlopen
 
 AUTHOR_SECTIONS = ["basics", "indices", "counts", "publications"]
 ATTEMPT_MODES = ("direct", "free-proxy", "direct")
 ATTEMPT_TIMEOUT = 120
 WAIT_SECONDS = 10
+PROXY_LIST = "https://free-proxy-list.net/api/ssl-proxy-protocol.txt"
 
 
 def validate_author(author):
@@ -36,19 +40,31 @@ def validate_author(author):
     return author
 
 
-def initialize_free_proxy(proxy):
-    from fp.fp import FreeProxy
+def free_proxy_urls():
+    # Use the provider's text feed. The HTML table changes column names
+    # and labels HTTP proxies that support CONNECT as HTTPS.
+    with urlopen(PROXY_LIST, timeout=10) as response:
+        payload = response.read(256 * 1024 + 1)
+    if len(payload) > 256 * 1024:
+        raise ValueError("Unexpected proxy list size")
+    for line in payload.decode("utf-8").splitlines():
+        match = re.fullmatch(r"http://([0-9.]{7,15}):([0-9]{1,5})", line.strip())
+        if not match:
+            continue
+        try:
+            address = IPv4Address(match[1])
+        except ValueError:
+            continue
+        port = int(match[2])
+        if address.is_global and not address.is_multicast and 0 < port <= 65535:
+            yield f"http://{address}:{port}"
 
-    # free-proxy#66: the list no longer includes code or https. scholarly
-    # requests neither country nor HTTPS filtering, so neither field is read.
-    # Keep the other checks and limit the workaround to proxy discovery.
-    required = FreeProxy._REQUIRED_COLUMNS
-    try:
-        FreeProxy._REQUIRED_COLUMNS = ("ip:port", "protocol", "anonymity")
-        if not proxy.FreeProxies(timeout=1, wait_time=10):
-            raise RuntimeError("Free-proxy initialization failed")
-    finally:
-        FreeProxy._REQUIRED_COLUMNS = required
+
+def initialize_free_proxy(proxy):
+    for url in islice(free_proxy_urls(), 3):
+        if proxy.SingleProxy(http=url):
+            return
+    raise RuntimeError("No usable HTTP proxy in the provider's list")
 
 
 def fetch_once(mode, scholar_id):

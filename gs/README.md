@@ -17,11 +17,11 @@ If you already use a Scholar-compatible proxy, you can set the optional
 that proxy first, followed by direct access and a free proxy. Keep credentials
 in GitHub Secrets.
 
-[free-proxy issue 66](https://github.com/jundymek/free-proxy/issues/66)
-tracks two columns removed from the proxy list. During discovery, the updater
-allows the missing country code and HTTPS columns because scholarly uses
-neither filter. It still checks the address, protocol, and anonymity columns.
-Revisit this workaround when updating the pinned free-proxy version.
+The free-proxy fallback reads the same provider’s protocol-prefixed text feed.
+This avoids the [HTML table changes](https://github.com/jundymek/free-proxy/issues/66)
+that broke discovery. It accepts only HTTP proxy URLs with a public IPv4 address
+and a valid port, and tries to initialize at most three candidates. HTTPS
+certificate verification stays enabled for Scholar requests.
 
 ## Testing
 
@@ -34,4 +34,6 @@ python -m unittest discover -s gs -v
 
 For a live fetch without publishing, select a non-main branch in
 **Actions → Citation → Run workflow**. Check the **Fetch Google Scholar data**
-step to confirm the connection succeeded. Pull request tests use fixtures.
+step to confirm the connection succeeded. A separate check on these manual
+branch runs verifies that the live proxy list still parses, even if the direct
+connection succeeds. Pull request tests use fixtures.
